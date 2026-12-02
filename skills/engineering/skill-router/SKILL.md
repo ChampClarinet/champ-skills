@@ -1,6 +1,6 @@
 ---
 name: skill-router
-description: Compose champ-skills for non-trivial engineering work by resolving authority, required companion skills, optional overlays, and execution hints without loading unrelated skills.
+description: Detect new-project bootstrap and compose champ-skills for non-trivial engineering work. Resolve instruction authority and load required companions and stack recipes on demand.
 ---
 
 # Skill Router
@@ -9,16 +9,13 @@ Compose relevant skills after normal skill discovery. Do not replace discovery w
 
 ## Authority
 
-Resolve conflicts in this order:
+Within platform, system, security, and permission boundaries, use **Task > Project > Global**:
 
-1. platform or system constraints
-2. explicit user instructions
-3. repository-local instructions and skills
-4. champ-skills hard policies
-5. champ-skills guidance
-6. framework defaults and model judgment
+1. **Task** — explicit user instructions and approved task requirements.
+2. **Project** — canonical repository instructions in `AGENTS.md` where available, plus applicable local instructions and skills.
+3. **Global** — champ-skills hard policies before guidance, then framework defaults and model judgment where the higher levels are silent.
 
-Repository-local explicit policy overrides champ-skills because the active repository owns its conventions. Do not treat an ambiguous or merely existing repository pattern as an explicit override.
+More specific applicable instructions prevail within a level. Do not treat an ambiguous or merely existing repository pattern as an explicit override. Keep policy with its canonical owner and link or name that owner from other layers.
 
 When two instructions at the same authority level materially conflict and neither can safely satisfy both, surface the conflict, consequences, and options to the user rather than silently choosing.
 
@@ -34,6 +31,8 @@ Load the minimum useful skill set.
 
 For repository modifications, apply `scope-discipline` to govern what may change.
 
+Load each skill the user explicitly requests, subject to higher-authority constraints. Invoke required companions through native skill discovery before acting on their concern. If native invocation is unavailable, read the exact discovered `SKILL.md` when accessible. Naming a skill in a plan does not load it. If a required or explicitly requested skill is unavailable, report that limitation and pause any action that depends on its missing guidance.
+
 Add canonical engineering skills when their concern is materially involved. Framework skills adapt those principles to framework mechanics; they do not replace or duplicate the canonical owner.
 
 Add optional stance or philosophy skills only when they improve the task. Do not activate a skill merely because a weak keyword match exists.
@@ -48,6 +47,12 @@ Prefer one canonical owner for each concern:
 - execution topology, delegation, and context lifecycle: `agent-orchestration`
 - actionable touched-surface diagnostics: `tooling-feedback`
 - Git/commit discipline: `git-workflow`
+
+## Bootstrap routing
+
+Detect bootstrap from an explicit project creation or initialization request, or from a request to establish a runnable baseline for a new app, service, or package with no existing baseline. Inspect the target's instructions, manifests, and layout to distinguish greenfield work from maintenance. An empty directory, a missing config file, or a new feature alone is insufficient.
+
+On detection, load `scope-discipline` and [bootstrap intake](references/bootstrap-intake.md). Gather missing material requirements, propose the architecture and preferred stack with justified exceptions, and resolve the target under the approval policy in `scope-discipline`. Once approved, dispatch only the matching available recipe and activate applicable companions. If a recipe is unavailable, use existing skills for the approved work they cover and disclose any unsupported requirements.
 
 ## Visual design routing
 

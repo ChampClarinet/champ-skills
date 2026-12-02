@@ -20,6 +20,7 @@ Passing checks does not imply passing acceptance criteria.
 Derive observable acceptance criteria from approved requirements, authoritative contracts, and established project-specific invariants. Distinguish confirmed requirements, reasonable inferences, and unresolved assumptions.
 
 - Design test cases independently of the implementation under test. Do not use newly written implementation as the sole authority for expected behavior.
+- For a bug fix, capture the original failure with a failing regression check before changing behavior when feasible. Prefer test-first for clear behavior and adapt the order when discovery is needed. Verify the original failure path after the fix.
 - Agents may derive additional test cases and decide minor technical details within approved scope, but must not invent consequential business rules or silently redefine acceptance criteria.
 - Investigate relevant authoritative sources when intent is unclear. If material ambiguity remains, use agent-orchestration for human clarification before consequential implementation or acceptance. Do not require approval for routine technical decisions that preserve intended behavior.
 
@@ -34,6 +35,15 @@ Choose checks according to the claim and risk, not a mandatory test pyramid:
 - Relevant regression checks for affected existing behavior.
 
 Use existing project tooling and repository-required checks. Add or update automated tests when needed for sufficient evidence or durable regression protection. Do not mandate new infrastructure, exhaustive suites, or artifacts for every task.
+
+Treat coverage as a risk signal. Low coverage is advisory by default. Block on a failed test or an explicit project or critical-module coverage threshold. Choose thresholds from the risks and existing project policy. Avoid a universal percentage and tests that only pad coverage.
+
+## Release and recovery evidence
+
+- Tie build and quality evidence to the exact verified revision. Record the immutable artifact or deployment identity and the expected version before changing traffic. Use `git-workflow` for version and tag rules.
+- Verify actual readiness, running artifact identity, and observed application version for the intended target. Probe the serving route as well as platform or container status when traffic can be routed independently.
+- After recovery, repeat those checks against the prior known-good identity. An accepted rollback command is evidence of an attempt. If readiness or identity cannot be confirmed, report recovery as unverified with the last known state.
+- Distinguish **Implemented**, **Verified**, and **Released**. Record static, local runtime, and hosted evidence at the level observed. Inaccessible hosted settings, identities, or endpoints leave their associated criteria unverified.
 
 ## Completion
 

@@ -1,6 +1,6 @@
 ---
 name: next-app-router-discipline
-description: Champ's Next.js App Router defaults for server/client boundaries, route ownership, data flow, caching, and framework-native behavior. Use when implementing or reviewing Next.js App Router code.
+description: Champ's Next.js App Router defaults for bootstrap, server/client boundaries, routing, configuration, and deployment. Use when bootstrapping, implementing, releasing, or reviewing a Next.js App Router project.
 ---
 
 # Next.js App Router Discipline
@@ -8,6 +8,18 @@ description: Champ's Next.js App Router defaults for server/client boundaries, r
 Prefer framework-native App Router behavior over custom client orchestration.
 
 Repository-local explicit conventions override these defaults.
+
+## Bootstrap
+
+For an approved new Next.js App Router project or independently runnable app, read [the bootstrap recipe](references/bootstrap.md). Use `skill-router` for intake and companion selection. Existing applications follow their project instructions unless the task authorizes a change to their baseline.
+
+## Configuration and deployment
+
+- Read [configuration](references/configuration.md) when adding environment inputs, changing a server/client configuration boundary, or wiring release metadata and readiness.
+- Read [Docker deployment](references/docker-deployment.md) only for an approved Docker target.
+- Read [Vercel deployment](references/vercel-deployment.md) only for an approved Vercel target.
+
+Use `git-workflow` for version, ref, and tag rules, `scope-discipline` for authorization, and `verification` for release evidence.
 
 ## Server and client boundaries
 

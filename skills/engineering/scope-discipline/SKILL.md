@@ -9,6 +9,14 @@ Do the brief first. Upsell improvements afterward.
 
 The user's requested outcome defines what may change. A discovered problem is not automatically part of the task.
 
+## Authority and approval
+
+Apply the **Task > Project > Global** hierarchy owned by `skill-router`. Keep task decisions in the approved task specification, project rules in the project's canonical instructions, and reusable defaults in the owning skill. Refer to those sources when composing policy.
+
+- **Bootstrap:** Obtain one explicit approval covering scope, business requirements, architecture, stack, and proposed exceptions before scaffolding. An existing explicit approval that covers these decisions satisfies the checkpoint.
+- **After approval:** Proceed autonomously with routine edits, setup, required dependencies within the approved stack, and verification covered by the task. Use judgment for minor reversible choices. Ask before material scope expansion, architecture changes, or consequential contract changes.
+- **Restricted operations:** Require explicit authorization for the operation. Approval of the surrounding task or scaffold does not imply permission to commit, merge, tag, push, deploy, use production or paid services, write to production, change credentials, or perform destructive or otherwise high-impact operations. Respect tighter project, task, or platform limits.
+
 ## Scope boundary
 
 Before editing, identify:

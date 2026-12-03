@@ -37,7 +37,7 @@ Reuse existing or framework-native capabilities first. Add preferred tools only 
 
 Present one proposal with the scope, architecture, target, selected stack, conditional dependencies, and any exceptions or unresolved prerequisites. Use the pre-scaffold approval checkpoint in `scope-discipline`. Carry forward explicit approvals and record the rationale and boundary for each exception in the task or project source that owns it.
 
-- For an outside-stack choice, explain the preferred default, the project need that justifies a different choice, and the proposed alternative and tradeoffs. A Bun fallback requires a genuine compatibility or deployment constraint. An explicitly specified or already approved choice does not need repeat approval.
+- For an outside-stack choice, follow the [outside-stack exception guidance](../../scope-discipline/SKILL.md#authority-and-approval). A Bun fallback requires a genuine compatibility or deployment constraint. An explicitly specified or already approved choice does not need repeat approval.
 - Ask before updating existing dependencies. An unavoidable update such as a necessary security patch may proceed within the approved scope if no stronger instruction requires approval. Minimize, verify, and report the exception. Compatibility concerns alone do not grant approval for upgrades.
 - Choose the secrets provider per project when needed. Infrastructure migrations require their own authorization.
 

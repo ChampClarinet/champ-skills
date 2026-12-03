@@ -1,0 +1,11 @@
+revision=working bun=1.4.0 semver=7.8.6 readiness=fetch double retry clock=accelerated
+PASS Docker simulation wrong_revision/lightweight: exit=1, elapsed=4.36s, effects=none, running=old
+PASS Docker simulation tag_wrong/wrong: exit=1, elapsed=4.75s, effects=none, running=old
+PASS Vercel simulation tag_wrong/wrong: release gate blocked staging
+PASS Vercel simulation happy/lightweight: stage=Production, old domain retained during staging, recheck=0, promoted=True
+PASS Docker simulation builder_endpoint/lightweight: exit=1, elapsed=7.07s, effects=none, running=old
+PASS Docker simulation tag_moves/lightweight: exit=1, elapsed=7.65s, effects=build, running=old
+PASS Docker simulation happy/lightweight: exit=0, elapsed=8.66s, effects=build,create,stop_old,start_new, running=new
+PASS Vercel simulation tag_moves/lightweight: stage=Production, old domain retained during staging, recheck=1, promoted=False
+PASS Docker simulation wrong_version/lightweight: exit=1, elapsed=15.64s, effects=build,create,stop_old,start_new,remove_new,start_old, running=old
+9/9 simulation checks passed

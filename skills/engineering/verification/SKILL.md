@@ -21,7 +21,7 @@ Derive observable acceptance criteria from approved requirements, authoritative 
 
 - Design test cases independently of the implementation under test. Do not use newly written implementation as the sole authority for expected behavior.
 - For a bug fix, capture the original failure with a failing regression check before changing behavior when feasible. Prefer test-first for clear behavior and adapt the order when discovery is needed. Verify the original failure path after the fix.
-- Agents may derive additional test cases and decide minor technical details within approved scope, but must not invent consequential business rules or silently redefine acceptance criteria.
+- Agents may derive additional test cases and decide minor technical details within approved scope, but must not invent consequential business rules or silently redefine acceptance criteria. When a role’s permission is explicitly undecided, ask the decision owner before assigning that role either access or denial in implementation or tests.
 - Investigate relevant authoritative sources when intent is unclear. If material ambiguity remains, use agent-orchestration for human clarification before consequential implementation or acceptance. Do not require approval for routine technical decisions that preserve intended behavior.
 
 ## Select evidence

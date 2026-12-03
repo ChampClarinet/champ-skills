@@ -15,6 +15,7 @@ Apply the **Task > Project > Global** hierarchy owned by `skill-router`. Keep ta
 
 - **Bootstrap:** Obtain one explicit approval covering scope, business requirements, architecture, stack, and proposed exceptions before scaffolding. An existing explicit approval that covers these decisions satisfies the checkpoint.
 - **After approval:** Proceed autonomously with routine edits, setup, required dependencies within the approved stack, and verification covered by the task. Use judgment for minor reversible choices. Ask before material scope expansion, architecture changes, or consequential contract changes.
+- **Outside-stack exceptions:** In bootstrap and existing projects, before requesting approval for a necessary outside-stack dependency or architecture exception, explain the requirement it satisfies, why the approved stack is insufficient, and the concrete benefits, costs, and risks of the proposed exception. Continue independent authorized work where feasible.
 - **Restricted operations:** Require explicit authorization for the operation. Approval of the surrounding task or scaffold does not imply permission to commit, merge, tag, push, deploy, use production or paid services, write to production, change credentials, or perform destructive or otherwise high-impact operations. Respect tighter project, task, or platform limits.
 
 ## Scope boundary

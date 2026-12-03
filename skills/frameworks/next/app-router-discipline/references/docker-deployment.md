@@ -90,7 +90,7 @@ For that conditional step, supply `--secret id=npmrc,src=/server/owned/npmrc` to
 
 ## Host preparation
 
-Use Git, a local Docker Engine with Buildx, the project's pinned Bun, and `tar`. The host needs the existing resolver and its frozen dependencies prepared from the chosen revision. The deploy command uses them without installing or changing the checkout. Make the pinned base image available on the local Engine before preflight. The script uses the context's built-in single-node Docker builder and checks its driver, endpoint and status before sending the source. Keep the context and builder configuration stable during rollout. The builder may access approved upstream base and dependency sources. Keep the app image local unless the project explicitly selects a registry. [Docker builder selection](https://docs.docker.com/build/builders/)
+Use Git, a local Docker Engine with Buildx, and the project's pinned Bun. Copy the version resolver and [exact deployment source helper](../../../../engineering/git-workflow/references/release.md#exact-deployment-source). Prepare their frozen dependencies from the chosen revision. The deploy command builds from the verified Git snapshot and uses the prepared dependencies without installing or changing the checkout. Make the pinned base image available on the local Engine before preflight. The script uses the context's built-in single-node Docker builder and checks its driver, endpoint and status before sending the source. Keep the context and builder stable during rollout. The builder may access approved upstream base and dependency sources. Keep the app image local unless the project explicitly selects a registry. [Docker builder selection](https://docs.docker.com/build/builders/)
 
 Keep the target JSON, runtime env file and existing state directory in server-owned storage outside the checkout. Use one immutable runtime input file revision for the attempt. Restrict access to the files, Docker daemon, and state directory. Keep the runtime file to Docker's supported `KEY=value` syntax and documented server settings. Keep host, port, and retention policy project-local. Keep historical containers and images until the operator has another verified recovery point. The example runs no migrations. Use `"rollback": "manual"` unless this release has explicit rollback authorization and compatibility with the current data, migrations and external state has been established.
 
@@ -132,7 +132,10 @@ import { tmpdir } from "node:os";
 import { basename, isAbsolute, join, sep } from "node:path";
 
 import { readPublicSiteOrigin } from "../src/config/env.public.ts";
-import { git, oidPattern, requireRemoteReleaseTag, resolveVersion } from "./release-version.mjs";
+import {
+  git, oidPattern, requireRemoteReleaseTag, resolveVersion,
+} from "./release-version.mjs";
+import { createReleaseSnapshot } from "./release-snapshot.mjs";
 
 const targetLabel = "org.champ-skills.deploy.target";
 const versionLabel = "org.opencontainers.image.version";
@@ -229,18 +232,6 @@ function checkBun(target, commit) {
   }
 }
 
-function makeSnapshot(commit, temp) {
-  const archive = join(temp, "source.tar");
-  const source = join(temp, "source");
-  mkdirSync(source);
-  git(["archive", "--format=tar", "--output", archive, commit]);
-  command("tar", ["-xf", archive, "-C", source]);
-  if (!existsSync(join(source, ".dockerignore"))) {
-    throw new Error("The committed build snapshot must include .dockerignore.");
-  }
-  return source;
-}
-
 function checkRuntime(docker, target, source) {
   try {
     const allowedKeys = new Set(["APP_SIGNING_KEY", "APP_LOG_LEVEL"]);
@@ -284,11 +275,12 @@ function requireLocalBuilder(docker, context, socket) {
   }
 }
 
-function buildCandidate(docker, source, target, release, socket) {
+function buildCandidate(docker, source, target, release, socket, verifySource) {
   const lock = git(["rev-parse", `${release.commit}:bun.lock`]).trim();
   const manifest = git(["rev-parse", `${release.commit}:package.json`]).trim();
   const tag = `local/${target.target}:${release.version}-${release.commit.slice(0, 12)}`;
   requireLocalBuilder(docker, target.dockerContext, socket);
+  verifySource();
   docker([
     "buildx", "build", "--builder", target.dockerContext, "--load", "--platform", target.platform, "--tag", tag,
     "--build-arg", `BUN_IMAGE=${target.bunImage}`,
@@ -353,19 +345,24 @@ async function deploy(target, commit, temp) {
   const socket = docker(["context", "inspect", "--format", "{{.Endpoints.docker.Host}}", target.dockerContext]);
   if (!socket.startsWith("unix://")) throw new Error("The approved target needs a local Docker socket.");
 
-  const source = makeSnapshot(commit, temp);
+  const source = join(temp, "source");
+  const verifySource = createReleaseSnapshot(commit, source);
+  if (!existsSync(join(source, ".dockerignore"))) {
+    throw new Error("The committed build snapshot must include .dockerignore.");
+  }
   checkRuntime(docker, target, source);
   const previous = await findPrevious(docker, target);
   if (previous?.commit === release.commit && previous.version === release.version) {
     console.log(`Already serving verified ${previous.version} ${previous.image}.`);
     return;
   }
-  const built = buildCandidate(docker, source, target, release, socket);
+  const built = buildCandidate(docker, source, target, release, socket, verifySource);
 
   const rechecked = checkRelease(target, commit);
   if (rechecked.version !== release.version || rechecked.tag !== release.tag) {
     throw new Error("Release identity changed during build.");
   }
+  verifySource();
   checkRuntime(docker, target, source);
   const active = await findPrevious(docker, target);
   if (active?.container !== previous?.container) throw new Error("Running target changed during build.");

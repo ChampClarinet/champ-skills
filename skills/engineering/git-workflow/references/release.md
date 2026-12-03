@@ -127,7 +127,7 @@ const stablePattern = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/u;
 const versionPattern = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u;
 const projectPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
-export function gitResult(args, { cwd, env = process.env } = {}) {
+export function gitResult(args, { cwd, env = process.env, input, encoding = "utf8", stdio } = {}) {
   const result = spawnSync("git", args, {
     cwd,
     env: {
@@ -136,7 +136,9 @@ export function gitResult(args, { cwd, env = process.env } = {}) {
       GIT_NO_LAZY_FETCH: "1",
       GIT_OPTIONAL_LOCKS: "0",
     },
-    encoding: "utf8",
+    input,
+    encoding,
+    stdio,
     maxBuffer: 16 * 1024 * 1024,
   });
   if (result.error || result.status === null) {
@@ -169,7 +171,26 @@ export function requireCommit(oid, pattern = oidPattern()) {
 }
 
 export function compareVersions(left, right) {
-  return require("semver").compare(left, right);
+  const { SemVer } = require("semver");
+  const outgoing = new SemVer(left);
+  const incoming = new SemVer(right);
+  const coreOrder = outgoing.compareMain(incoming);
+  if (coreOrder) return coreOrder;
+
+  // Numeric prerelease identifiers can exceed Number's precision.
+  const numeric = /^\d+$/u;
+  for (const [index, outgoingId] of outgoing.prerelease.entries()) {
+    const incomingId = incoming.prerelease[index];
+    if (incomingId === undefined) break;
+    const outgoingText = String(outgoingId);
+    const incomingText = String(incomingId);
+    if (outgoingText === incomingText) continue;
+    if (numeric.test(outgoingText) && numeric.test(incomingText)) {
+      return BigInt(outgoingText) < BigInt(incomingText) ? -1 : 1;
+    }
+    break;
+  }
+  return outgoing.comparePre(incoming);
 }
 
 export function manifestVersion(commit) {
@@ -292,6 +313,140 @@ export function requireRemoteReleaseTag(remote, release) {
     const tags = remoteTags(remote, ref, `${ref}^{}`);
     if (tags.get(ref) !== commit) throw new Error(`Remote tag ${tag} must point to ${commit}.`);
   }
+}
+```
+
+## Exact deployment source
+
+Copy `scripts/release-snapshot.mjs` alongside the version resolver. Both deployment adapters use it with the authorized full release SHA and an absent destination in private, invocation-owned scratch space. Keep the scratch root inaccessible to other users and under the adapter's control through transfer and cleanup. Run on a POSIX filesystem that preserves the committed path names and executable bits. Use the verified directory as the adapter's source root.
+
+The helper reads raw Git objects with replacement objects and lazy fetching disabled. It creates paths exclusively from the selected tree and then checks the entire directory against that tree, including blob identity and executable bits. Git attributes, checkout filters and archive transformations do not participate. Relative symlinks may start with parent steps that stay within the root. The remaining steps must stay downward, which also prevents linked path components from introducing an escape through later parent steps. Verification reads link targets without following links. Resolve unsupported paths, link targets, submodules, or other tree modes before retrying.
+
+```js
+// scripts/release-snapshot.mjs
+import {
+  closeSync, constants, fchmodSync, lstatSync, mkdirSync, openSync, readdirSync, readlinkSync,
+  symlinkSync,
+} from "node:fs";
+import { join } from "node:path";
+
+import { git, requireCommit } from "./release-version.mjs";
+
+const utf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+const fileModes = new Map([["100644", 0o644], ["100755", 0o755]]);
+
+function safeName(name) {
+  return name && name !== "." && name !== ".." &&
+    !name.includes("\\") && !/^\.git[. ]*$/iu.test(name);
+}
+
+function expectedTree(commit) {
+  requireCommit(commit);
+  const rows = utf8.decode(git(["ls-tree", "-rzt", "--full-tree", commit], { encoding: null }));
+  const entries = new Map();
+  for (const row of rows.split("\0").slice(0, -1)) {
+    const tab = row.indexOf("\t");
+    const [mode, type, oid] = row.slice(0, tab).split(" ");
+    const path = row.slice(tab + 1);
+    if (tab < 0 || !path.split("/").every(safeName) || entries.has(path)) {
+      throw new Error(`Unsupported release snapshot path ${JSON.stringify(path)}. Rename it and commit again.`);
+    }
+    if (!((mode === "040000" && type === "tree") ||
+          (type === "blob" && (fileModes.has(mode) || mode === "120000")))) {
+      throw new Error(`Unsupported Git tree entry ${JSON.stringify(path)} (${mode} ${type}). Remove it or use an approved source procedure.`);
+    }
+    entries.set(path, { mode, oid });
+  }
+  return entries;
+}
+
+function safeLink(path, target) {
+  const parts = utf8.decode(target).split("/");
+  let upward = 0;
+  while (parts[upward] === "..") upward++;
+  return upward < path.split("/").length && parts.length > upward &&
+    parts.slice(upward).every((part) => part === "." || safeName(part)) && !target.includes(0);
+}
+
+function createFile(destination, oid, mode) {
+  const fd = openSync(destination, "wx", mode);
+  try {
+    git(["cat-file", "blob", oid], { stdio: ["ignore", fd, "pipe"] });
+    fchmodSync(fd, mode);
+  } finally {
+    closeSync(fd);
+  }
+}
+
+function fileMatches(path, entry, stat) {
+  if (!stat.isFile() || (stat.mode & 0o7777) !== fileModes.get(entry.mode)) return false;
+  const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+  try {
+    return git(["hash-object", "--no-filters", "--stdin"], { stdio: [fd, "pipe", "pipe"] }).trim() === entry.oid;
+  } finally {
+    closeSync(fd);
+  }
+}
+
+function verifyTree(source, entries) {
+  if (!lstatSync(source).isDirectory()) throw new Error("Release snapshot root must be a directory.");
+  const checked = new Set();
+  function walk(directory, prefix) {
+    for (const name of readdirSync(directory, { encoding: "buffer" })) {
+      const path = prefix + utf8.decode(name);
+      const entry = entries.get(path);
+      if (!entry) throw new Error(`Unexpected release snapshot entry ${JSON.stringify(path)}.`);
+      const absolute = join(source, path);
+      const stat = lstatSync(absolute);
+      const matches = entry.mode === "040000" ? stat.isDirectory() : entry.mode === "120000"
+        ? stat.isSymbolicLink() && readlinkSync(absolute, { encoding: "buffer" }).equals(entry.target)
+        : fileMatches(absolute, entry, stat);
+      if (!matches) throw new Error(`Modified release snapshot entry ${JSON.stringify(path)}.`);
+      checked.add(path);
+      if (entry.mode === "040000") walk(absolute, `${path}/`);
+    }
+  }
+  walk(source, "");
+  for (const path of entries.keys()) {
+    if (!checked.has(path)) throw new Error(`Missing release snapshot entry ${JSON.stringify(path)}.`);
+  }
+}
+
+export function createReleaseSnapshot(commit, source) {
+  let entries;
+  try {
+    entries = expectedTree(commit);
+  } catch (error) {
+    if (error.code === "ERR_ENCODING_INVALID_ENCODED_DATA") {
+      throw new Error("Release snapshot paths must be valid UTF-8. Rename the affected path and commit again.");
+    }
+    throw error;
+  }
+  mkdirSync(source, { mode: 0o700 });
+  for (const [path, entry] of entries) {
+    const destination = join(source, path);
+    if (entry.mode === "040000") {
+      mkdirSync(destination, { mode: 0o755 });
+    } else if (entry.mode === "120000") {
+      entry.target = git(["cat-file", "blob", entry.oid], { encoding: null });
+      let supported = false;
+      try {
+        supported = safeLink(path, entry.target);
+      } catch (error) {
+        if (error.code !== "ERR_ENCODING_INVALID_ENCODED_DATA") throw error;
+      }
+      if (!supported) throw new Error(`Unsupported release symlink target at ${JSON.stringify(path)}. Use a contained relative target.`);
+      if (git(["hash-object", "--no-filters", "--stdin"], { input: entry.target }).trim() !== entry.oid) {
+        throw new Error(`Git blob mismatch for release symlink ${JSON.stringify(path)}.`);
+      }
+      symlinkSync(entry.target, destination);
+    } else {
+      createFile(destination, entry.oid, fileModes.get(entry.mode));
+    }
+  }
+  const verify = () => verifyTree(source, entries);
+  verify();
+  return verify;
 }
 ```
 

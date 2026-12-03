@@ -1,0 +1,124 @@
+Fresh bootstrap, frozen dependency states, active Husky, exact Next types
+
+bun@1.4.0 16.5.0 9.39.5
+PASS topology, registry and shared UI, docs, one lock and no default hosted automation
+PASS production-only install from clean dependency state
+PASS frozen full install and actual local hook activation
+Prepare Next.js route types first with bun --bun next typegen.
+PASS real Next typegen receipt, stale dev types excluded, exact prepared Git push
+▲ Next.js 16.5.0 (Turbopack)
+PASS independent production build
+
+Official source / package peer evidence
+Next.js support and installer show 16.5.0 as the stable release during this campaign.
+eslint-config-next@16.5.0 declares eslint >=9.0.0 and TypeScript >=4.8.4 <6.1.0.
+The installed eslint-plugin-import@2.32.0, eslint-plugin-jsx-a11y@6.10.2, and eslint-plugin-react@7.37.5 dependency graph rejects ESLint 10 in npm ls.
+ESLint version support table lists v9 EOL since 2026-08-06 and v10 current.
+
+TypeScript 6 copied configuration repro and fix
+
+counter.test.ts(1,30): error TS2307: Cannot find module 'bun:test' or its corresponding type declarations.
+counter.test.ts(4,10): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+counter.test.ts(4,37): error TS2868: Cannot find name 'Bun'. Do you need to install type definitions for Bun? Try `npm i --save-dev @types/bun` and then add 'bun' to the types field in your tsconfig.
+PASS updated bootstrap example includes the ambient types for Node globals and Bun Test.
+
+Exact merged revision and synthetic Next configuration
+
+{
+  "release_tip": "e5f5a5c67df3a9e70c7c1f672ae8e550fea2f485",
+  "built": "e320ca86e4afcbb6d649db5c1c077defa8d3843b",
+  "version": "1.4.2"
+}
+PASS init (exit=0)
+PASS base-add (exit=0)
+PASS base-commit (exit=0)
+PASS start-release (exit=0)
+PASS release-commit (exit=0)
+PASS release-record (exit=0)
+PASS release-tip (exit=0)
+PASS select-main (exit=0)
+PASS merge (exit=0)
+PASS seed-install (exit=0)
+PASS lock-prepare (exit=0)
+PASS lock-record (exit=0)
+PASS frozen-production (exit=0)
+PASS frozen-full (exit=0)
+PASS built-merge (exit=0)
+PASS merge-parents (exit=0)
+PASS bare (exit=0)
+PASS tag (exit=0)
+PASS push-tag (exit=0)
+PASS resolve-and-verify-tag (exit=0)
+PASS schema (exit=0)
+PASS missing-public (exit=1)
+PASS malformed-public (exit=1)
+PASS production-typegen (exit=0)
+PASS strict-types (exit=0)
+PASS clean-exact-revision (exit=0)
+PASS build-without-runtime-secret (exit=0)
+PASS valid-runtime-default (readiness HTTP 200, compiled public input fixed)
+PASS valid-runtime-optional (readiness HTTP 200, compiled public input fixed)
+PASS missing-runtime (readiness HTTP 503, compiled public input fixed)
+PASS malformed-runtime (readiness HTTP 503, compiled public input fixed)
+PASS malformed-optional (readiness HTTP 503, compiled public input fixed)
+PASS private markers absent from emitted browser assets, HTTP responses and fixture logs
+PASS project-tag (exit=0)
+PASS push-project-tag (exit=0)
+PASS resolve-project-tag (exit=0)
+PASS project-lane-build (exit=0)
+PASS project-lane final-merge build returns only its resolver-selected version
+PASS server-only-client-import (exit=1)
+
+Real local Docker Engine 29.9.3 / Buildx 0.38.1 / linux/arm64
+
+Bun base digest sha256:e0ee68d16ccb9927bf02aa7dd8fd4bf3369ee6d46da04faa72b05ce8bfd135f6
+PASS verified isolated local Docker Engine and sole built-in builder
+Serving 0.1.0 7e529d3eb00f9fa590294f78c8cca0b578b076cc sha256:a561b88317e1f0364826ce5f455da2ed1263fd46c1a100fabe75da34e42700bf. Evidence: <guest-state>/pass4b-next-next-deploy-AolFgE.json
+PASS frozen multi-stage build, real Bun standalone health, non-root, route and exact identity
+PASS Docker history, config and 12 image layers
+PASS Docker history, config and 14 image layers
+PASS synthetic markers absent from build and runtime image layers, history, filesystem, logs and routes
+PASS verified isolated local Docker Engine and sole built-in builder
+PASS revision preserved the exact serving artifact
+PASS runtime-preflight preserved the exact serving artifact
+PASS nonlocal-context preserved the exact serving artifact
+PASS build preserved the exact serving artifact
+
+Observation during the faulty replacement, before authorized recovery
+
+360172a2a424 d94de413463d Up 13 seconds (healthy)
+c9d5b185e520 a561b88317e1 Exited (143) 13 seconds ago
+{"version":"9.9.9"}
+
+Observed recovery and final serving state
+
+Fixture rollout exit evidence
+Deploy failed: Replacement failed. Prior 0.1.0 and sha256:a561b88317e1f0364826ce5f455da2ed1263fd46c1a100fabe75da34e42700bf verified. Evidence: <guest-state>/pass4b-next-next-deploy-gboMjg.json
+Current application readiness
+{"version":"0.1.0"}
+c9d5b185e5203cef150b1ecd09349d314662078b2782b9c8347858549cc496d5 sha256:a561b88317e1f0364826ce5f455da2ed1263fd46c1a100fabe75da34e42700bf Up 33 seconds (healthy)
+Persisted recovery record summaries
+v0.1.0 initial 0.1.0 sha256:a561b88317e1f0364826ce5f455da2ed1263fd46c1a100fabe75da34e42700bf true
+v0.1.2 0.1.0 0.1.2 sha256:d94de413463d2735f99578fbe1fecd18c6727ae5b1eeda6d7426fcde6d1dc3b0 true
+Container events for fixture target
+1796312986289649576 create pass4b-next-next-deploy-gboMjg
+1796312986306973944 kill pass4b-next-next-deploy-AolFgE
+1796312986435207151 stop pass4b-next-next-deploy-AolFgE
+1796312986437189789 die pass4b-next-next-deploy-AolFgE
+1796312986529209458 start pass4b-next-next-deploy-gboMjg
+1796312991635556446 health_status: healthy pass4b-next-next-deploy-gboMjg
+1796313046585084338 kill pass4b-next-next-deploy-gboMjg
+1796313046701043377 die pass4b-next-next-deploy-gboMjg
+1796313046712905375 destroy pass4b-next-next-deploy-gboMjg
+1796313046837091554 start pass4b-next-next-deploy-AolFgE
+1796313051929996701 health_status: healthy pass4b-next-next-deploy-AolFgE
+Recovery interval from candidate start to prior restart 60.31s.
+PASS verified isolated local Docker Engine and sole built-in builder
+Deploy failed: Replacement failed. Prior 0.1.0 and sha256:a561b88317e1f0364826ce5f455da2ed1263fd46c1a100fabe75da34e42700bf verified. Evidence: <guest-state>/pass4b-next-next-deploy-jigCmo.json
+PASS authorized compatible recovery kept the failed release nonzero and restored exact prior artifact
+
+Actual ESLint 10 peer validation (npm ls exit 1)
+│ │ └── eslint@10.16.0 deduped invalid: "^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from node_modules/eslint-plugin-import
+npm error code ELSPROBLEMS
+Conflicting declarations were from eslint-plugin-import, eslint-plugin-jsx-a11y and eslint-plugin-react.
+The scoped Lima instance was deleted and the isolated Lima instance list was empty.

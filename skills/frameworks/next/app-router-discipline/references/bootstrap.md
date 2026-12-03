@@ -38,13 +38,14 @@ VIP and SELEN provide the root `app/` and feature-module evidence. SELEN's regis
 
 ## 3. Configure paths, types, and optional shadcn
 
-Keep one `tsconfig.json` by default. Merge the following baseline with settings required by the selected Next.js release. `extends` is the spelling for inheritance. Declare the inherited package directly if using an external base.
+Keep one `tsconfig.json` by default. Merge the following baseline with settings required by the selected Next.js release. `extends` is the spelling for inheritance. Declare the inherited package directly if using an external base. List the installed Node and Bun ambient types explicitly so the compiler can resolve Node globals and `bun:test` when its default type list is empty. [TypeScript ambient types](https://www.typescriptlang.org/tsconfig/types)
 
 ```json
 {
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["dom", "dom.iterable", "esnext"],
+    "types": ["node", "bun"],
     "strict": true,
     "noEmit": true,
     "allowJs": false,

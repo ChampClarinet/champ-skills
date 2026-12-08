@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-08
+
+### Added
+
+- Add bootstrap intake and a Next.js App Router recipe covering project layout, Bun, linting, formatting, types, tests, and local quality gates.
+- Add Git release, version identity, configuration, Docker, and Vercel references, with a shared verified Git source snapshot.
+- Add evaluation fixtures and retained results for bootstrap, release gates, deployment simulations, and agent behavior.
+
+### Changed
+
+- Route project bootstrap through scoped approval and preferred-stack guidance, including trade-offs for necessary outside-stack exceptions.
+- Extend Git workflow, scoped autonomy, resource planning, release evidence, and progressive verification guidance.
+- Make AGENTS.md the repository instruction source and update the Claude and README guidance.
+- Record production acceptance limitations in the [Pass 6 report](evals/results/2026-12-03-pass-6.md) and [Pass 6.1 report](evals/results/2026-12-04-pass-6-1.md). ESLint parity remains blocked, E21 failed, and hosted enforcement and project-lane release ordering remain unverified.
+
+### Fixed
+
+- Correct numeric SemVer prerelease comparison and TypeScript ambient type setup.
+- Require exact committed source identity for both deployment adapters and preserve final-merge release evidence.
+
 ## [2.1.0] - 2026-11-27
 
 ### Added

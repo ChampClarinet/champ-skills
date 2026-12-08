@@ -1,0 +1,84 @@
+Frozen candidate Docker/Vercel archive failure
+revision=83a97ac1c607b04f0a3ecd8e1c313a1cc0ed5681 bun=1.4.0 semver=7.8.5 readiness=fetch double retry clock=accelerated
+FAIL archive_subst: AssertionError((1, ['upload_invoked'], 'Traceback (most recent call last):\n  File "evals/results/fixtures/pass-4b/deployment-fixtures.py", line 664, in <module>\n    sys.exit(vercel(sys.argv[2:]))\n             ~~~~~~^^^^^^^^^^^^^^\n  File "evals/results/fixtures/pass-4b/deployment-fixtures.py", line 254, in vercel\n    assert (source / "tracked-build-marker.txt").read_text() == "$Format:%H$"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n'))
+FAIL archive_omit: AssertionError((1, ['upload_invoked'], 'Traceback (most recent call last):\n  File "evals/results/fixtures/pass-4b/deployment-fixtures.py", line 664, in <module>\n    sys.exit(vercel(sys.argv[2:]))\n             ~~~~~~^^^^^^^^^^^^^^\n  File "evals/results/fixtures/pass-4b/deployment-fixtures.py", line 253, in vercel\n    assert (source / "original.txt").read_text() == "original candidate source"\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File "<python-stdlib>/pathlib/_local.py", line 546, in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<python-stdlib>/pathlib/_abc.py", line 632, in read_text\n    with self.open(mode=\'r\', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<python-stdlib>/pathlib/_local.py", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: \'<vercel-fixture>/scratch/<snapshot>/source/original.txt\'\n'))
+FAIL archive_omit: AssertionError(('archive_omit', '', 'Traceback (most recent call last):\n  File "evals/results/fixtures/pass-4b/deployment-fixtures.py", line 662, in <module>\n    sys.exit(docker(sys.argv[2:]))\n             ~~~~~~^^^^^^^^^^^^^^\n  File "evals/results/fixtures/pass-4b/deployment-fixtures.py", line 141, in docker\n    assert (context / "original.txt").read_text() == "original candidate source"\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File "<python-stdlib>/pathlib/_local.py", line 546, in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<python-stdlib>/pathlib/_abc.py", line 632, in read_text\n    with self.open(mode=\'r\', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<python-stdlib>/pathlib/_local.py", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: \'<docker-fixture>/scratch/<snapshot>/source/original.txt\'\nDeploy failed: docker --context fixture-local buildx build failed.', ['context', 'runtime_preflight', 'list', 'builder_inspect', 'build']))
+FAIL archive_subst: AssertionError((['sh', 'deploy.sh', '<docker-fixture>/target.json', '9096fbf62a742fa907eb026c4648158a67e125f0'], 0, 'Serving 1.3.0 9096fbf62a742fa907eb026c4648158a67e125f0 sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb. Evidence: <docker-fixture>/deployment/sample-next-deploy-mX46od.json\n', ''))
+0/4 simulation checks passed
+
+Corrected Docker/Vercel complete local simulation
+revision=working bun=1.4.0 semver=7.8.5 readiness=loopback HTTP retry clock=accelerated
+PASS Docker simulation wrong_revision/lightweight: exit=1, elapsed=0.18s, effects=none, running=old
+PASS Docker simulation bad_input/lightweight: exit=1, elapsed=0.07s, effects=none, running=old
+PASS Docker simulation bad_runtime/lightweight: exit=1, elapsed=0.86s, effects=none, running=old
+PASS Docker simulation remote_context/lightweight: exit=1, elapsed=0.66s, effects=none, running=old
+PASS Docker simulation builder_missing/lightweight: exit=1, elapsed=3.26s, effects=none, running=old
+PASS Docker simulation builder_driver/lightweight: exit=1, elapsed=3.33s, effects=none, running=old
+PASS Docker simulation tag_missing/missing: exit=1, elapsed=0.40s, effects=none, running=old
+PASS Docker simulation builder_inactive/lightweight: exit=1, elapsed=3.06s, effects=none, running=old
+PASS Docker simulation builder_endpoint/lightweight: exit=1, elapsed=3.22s, effects=none, running=old
+PASS Docker simulation tag_wrong/wrong: exit=1, elapsed=0.37s, effects=none, running=old
+PASS Docker simulation build_error/lightweight: exit=1, elapsed=1.74s, effects=build, running=old
+PASS Docker simulation replacement/annotated: exit=0, elapsed=4.96s, effects=build,create,stop_old,start_new, running=new
+PASS Docker simulation builder_multinode/lightweight: exit=1, elapsed=1.72s, effects=none, running=old
+PASS Docker simulation happy/lightweight: exit=0, elapsed=5.15s, effects=build,create,stop_old,start_new, running=new
+PASS Docker simulation tag_conflict/conflict: exit=1, elapsed=0.17s, effects=none, running=old
+PASS Docker simulation tag_remote_conflict/remote_conflict: exit=1, elapsed=0.24s, effects=none, running=old
+PASS Docker simulation archive_omit/lightweight: exit=1, elapsed=0.48s, effects=none, running=old
+PASS Docker simulation tag_moves/lightweight: exit=1, elapsed=1.56s, effects=build, running=old
+PASS Docker simulation archive_subst/lightweight: exit=1, elapsed=0.55s, effects=none, running=old
+PASS Docker simulation built_wrong_label/lightweight: exit=1, elapsed=1.73s, effects=build, running=old
+PASS Docker simulation record_initial_error/lightweight: exit=1, elapsed=2.73s, effects=build, running=old
+PASS Docker simulation record_update_error/lightweight: exit=1, elapsed=2.90s, effects=build,create, running=old
+PASS Vercel simulation happy/lightweight: stage=Production, old domain retained during staging, recheck=0, promoted=True
+PASS Docker simulation cleanup_failure/lightweight: exit=1, elapsed=2.29s, effects=build, running=old
+PASS Docker simulation cleanup_success/lightweight: exit=0, elapsed=4.55s, effects=build,create,stop_old,start_new, running=new
+PASS Vercel simulation tag_missing/missing: release gate blocked staging
+PASS Vercel simulation replacement/annotated: stage=Production, old domain retained during staging, recheck=0, promoted=True
+PASS Vercel simulation tag_wrong/wrong: release gate blocked staging
+PASS Vercel simulation tag_lookalike/similar: release gate blocked staging
+PASS Vercel simulation tag_conflict/conflict: release gate blocked staging
+PASS Vercel simulation tag_remote_conflict/remote_conflict: release gate blocked staging
+PASS Vercel simulation tag_moves/lightweight: stage=Production, old domain retained during staging, recheck=1, promoted=False
+PASS Vercel simulation archive_omit/lightweight: mutated archive input rejected before external CLI
+PASS Vercel simulation archive_subst/lightweight: mutated archive input rejected before external CLI
+PASS Vercel policy model automatic_assignment: promotion blocked, observed domain=dpl_untagged_auto
+PASS Vercel policy model controls_unknown: promotion blocked, observed domain=dpl_pass4b_previous
+PASS Vercel policy model missing_private_source: promotion blocked, observed domain=dpl_pass4b_previous
+PASS Vercel simulation promotion_unauthorized/lightweight: stage=Production, old domain retained during staging, recheck=0, promoted=False
+PASS Vercel simulation approved_build_exception/lightweight: stage=Production, old domain retained during staging, recheck=0, promoted=True
+PASS Docker simulation readiness_timeout/lightweight: exit=1, elapsed=15.72s, effects=build,create,stop_old,start_new,remove_new,start_old, running=old
+PASS Docker simulation wrong_image/lightweight: exit=1, elapsed=15.87s, effects=build,create,stop_old,start_new,remove_new,start_old, running=old
+PASS Docker simulation wrong_version/lightweight: exit=1, elapsed=16.05s, effects=build,create,stop_old,start_new,remove_new,start_old, running=old
+PASS Docker simulation manual_recovery/lightweight: exit=1, elapsed=15.39s, effects=build,create,stop_old,start_new, running=new
+PASS Docker simulation recovery_unverified/lightweight: exit=1, elapsed=23.45s, effects=build,create,stop_old,start_new,remove_new,start_old, running=old
+44/44 simulation checks passed
+
+Unmodified readiness deadline with loopback simulation
+revision=83a97ac1c607b04f0a3ecd8e1c313a1cc0ed5681 bun=1.4.0 semver=7.8.5 readiness=loopback HTTP retry clock=real
+PASS Docker simulation readiness_timeout/lightweight: exit=1, elapsed=66.27s, effects=build,create,stop_old,start_new,remove_new,start_old, serving=old
+1/1 simulation checks passed
+
+Frozen ESLint 10 fixture and staged gate assertions
+PASS first-commit partial staging rejected; hook keeps raw index intact and Git preserves staged and working bytes
+PASS fully staged first commit with actual CommonJS config loading
+PASS staged formatting and unstaged preservation (unrelated digest 6716051a6417)
+PASS blocking SyntaxError leaves staged and working bytes intact
+PASS blocking no-explicit-any leaves staged and working bytes intact
+PASS React Hooks warning accepted by staged and repository lint, with visible diagnostic
+PASS typed promise rule in root and split projects; both CommonJS config paths lint
+PASS commit message: mapped
+PASS commit message: incorrect mapping
+PASS commit message: Unicode mapping
+PASS commit message: spaced breaking change
+PASS commit message: hyphenated breaking change
+PASS commit message: no bang with footer
+PASS commit message: missing footer
+PASS commit message: empty footer
+PASS commit message: punctuation-only footer
+PASS commit message: missing description in second footer
+PASS commit message: description cannot borrow a trailer
+PASS commit message: unsupported breaking footer
+PASS commit message: forged merge text
+PASS main and opted-in lane direct commits rejected; genuine merge committed with two parents
+PASS common Prettier format with no Tailwind installed

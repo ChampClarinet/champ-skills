@@ -1,6 +1,6 @@
 ---
 name: agent-orchestration
-description: Choose and coordinate single-agent or multi-agent execution for substantial engineering work. Use when delegation, parallelism, context isolation, independent verification, or resumable work may materially improve execution.
+description: Scale model, effort, session, and agent strategy to substantial engineering work. Use when planning, delegation, independent verification, or resumption materially improves execution.
 ---
 
 # Agent Orchestration
@@ -8,6 +8,12 @@ description: Choose and coordinate single-agent or multi-agent execution for sub
 **Conversation context is transient. Authoritative durable state enables continuity.**
 
 Choose the simplest execution topology whose expected benefit exceeds its coordination cost.
+
+## Model, effort, and session
+
+- Use the smallest available model and reasoning effort sufficient for the assignment. Use a faster or lower-effort option for routine bounded work and a stronger model or more effort for material uncertainty, architecture, or high-impact verification. Reassess when complexity or risk changes. Respect user overrides and host capabilities.
+- Continue in the current session when it holds relevant context and has room to finish. Use a fresh or separate session when context isolation, an independent review, or context limits justify the handoff and the host and user permit it. Carry forward approved decisions and current evidence.
+- For substantial work, state the proposed model and effort, session and agent strategy, rough usage, and escalation triggers. Estimate a range or relative cost from expected reading, tool calls, iterations, and handoffs. Label estimates and distinguish them from measured usage. If model or effort controls are unavailable, state the effective limits and adapt the plan.
 
 ## Delegation economics
 
@@ -23,19 +29,21 @@ Account for spawn, reread, handoff, coordination, shared-file contention, and in
 
 A cohesive task should stay single-core when splitting it would not pay for itself. Do not create fixed Analyst → Builder → Tester → Reviewer ceremonies.
 
+For multiple agents, give each an explicit outcome, inputs, scope, and ownership. Assign specialists when their expertise or model requirements differ materially. A single implementer can still receive independent verification.
+
 ## Risk-based planning
 
 Scale planning effort to the expected cost of being wrong: uncertainty, impact, reversibility, and rework cost. Do not use file count or line count as a proxy, or invent numerical risk estimates.
 
 - For clear, low-risk, reversible work, proceed with a lightweight internal plan; no separate approval or plan artifact is required.
 - For non-trivial work, communicate a concise plan covering intended outcome, material assumptions, affected boundaries, and verification.
-- Investigate uncertain assumptions before proposing consequential changes. Seek human review of material unresolved decisions, high-impact or difficult-to-reverse changes before implementation, unless explicitly authorized.
+- Investigate uncertain assumptions before proposing consequential changes. Apply `scope-discipline` when a decision, change, or operation requires approval.
 - Reassess the plan when evidence invalidates a material assumption or changes risk, scope, or acceptance criteria. Escalate consequential changes rather than silently proceeding.
 - Keep planning proportional; use durable plan artifacts only when continuation or coordination benefits.
 
 ## Bounded execution
 
-Decompose substantial work into cohesive, independently reviewable outcomes using scope-discipline. Define acceptance criteria, dependencies, and decision authority for each unit. Allow autonomous implementation, verification, and correction within its approved boundary. Resolve minor reversible decisions independently. Obtain human acceptance at meaningful checkpoints before advancing dependent outcomes unless explicitly authorized otherwise.
+Decompose substantial work into cohesive, independently reviewable outcomes using `scope-discipline`. Define acceptance criteria, dependencies, and decision authority for each unit. Follow approved checkpoints and keep routine work moving within its authorized boundary.
 
 ## Cut-loss policy
 
@@ -49,7 +57,7 @@ Progress, not remaining budget, justifies continuation. Stop unproductive loops 
 
 ## Human escalation
 
-When meaningful progress stalls, request human assistance promptly. A coordinating agent may consolidate a worker's evidence but must not delay human SOS through repeated delegation.
+Escalate promptly when meaningful progress stalls, authoritative requirements or necessary access are unavailable, a material decision remains unresolved, scope or risk changes enough to require approval, or resources are insufficient for the required work or checks. A coordinating agent may consolidate worker evidence without delaying escalation through repeated delegation.
 
 Provide the intended outcome, current failure and evidence, attempted approaches and results, remaining uncertainty, and specific help needed. Preserve completed work and a resumable checkpoint. Resume from that state after human input. Do not claim completion while required criteria remain unresolved.
 
@@ -152,5 +160,9 @@ When resuming:
 4. do not redo completed phases solely because conversation context is gone
 
 ## Verification
+
+For complex or high-risk work, arrange an independent verifier when permitted and available. Give the verifier the approved requirements, acceptance criteria, constraints, and access to the changed surface so they can derive checks independently of the implementation's claims. Use `verification` to determine the evidence needed. Return findings to the implementer, recheck affected criteria after corrections, and bound retries using the cut-loss policy.
+
+If independent verification is unavailable or outside the authorization, perform the strongest permitted checks and report the missing independent coverage. Report the evidence obtained and distinguish implementation, verification, and release status.
 
 Before finishing delegated work, confirm that delegation earned its cost, required handoffs exist, integration used authoritative source state, and durable findings worth keeping were promoted out of ephemeral run state.

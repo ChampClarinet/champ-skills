@@ -1,10 +1,10 @@
 # Engineering skills
 
-- **[skill-router](./skill-router/SKILL.md)** — Compose relevant skills, resolve authority, and avoid redundant or conflicting instruction loads.
-- **[agent-orchestration](./agent-orchestration/SKILL.md)** — Choose economically useful single- or multi-agent execution with durable state when continuation needs it.
+- **[skill-router](./skill-router/SKILL.md)** — Detect bootstrap, resolve authority, and load relevant skills and recipes.
+- **[agent-orchestration](./agent-orchestration/SKILL.md)** — Scale model, effort, session, and agent strategy to risk and verification needs.
 - **[debug-mantra](./debug-mantra/SKILL.md)** — Evidence-driven debugging: establish a failure signal, trace the path, falsify hypotheses, and verify the original signal after fixing.
 - **[post-mortem](./post-mortem/SKILL.md)** — Write the canonical engineering record of a fixed bug — root cause, mechanism, fix, validation, how it slipped through.
-- **[scope-discipline](./scope-discipline/SKILL.md)** — Keep implementation bounded to the requested outcome and avoid unrelated changes.
+- **[scope-discipline](./scope-discipline/SKILL.md)** — Govern approval and keep autonomous implementation within scope.
 - **[ownership-boundaries](./ownership-boundaries/SKILL.md)** — Keep state, side effects, data access, dependencies, and behavior at the narrowest meaningful owner.
 - **[tooling-feedback](./tooling-feedback/SKILL.md)** — Treat actionable compiler, linter, language-server, and framework diagnostics on touched code as implementation feedback.
 - **[scrutinize](./scrutinize/SKILL.md)** — Outsider-perspective end-to-end review of a plan, PR, or code change.

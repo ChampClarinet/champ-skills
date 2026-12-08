@@ -79,3 +79,5 @@ Skills should add only domain-specific acceptance criteria rather than duplicati
 A refactor is successful only when it preserves intentional invariants while reducing unnecessary context or rigidity.
 
 Test meaningful changes against realistic tasks. Compare correctness, constraint compliance, unnecessary changes, judgment quality, context cost, delegation quality, and resumability where relevant.
+
+When a verified lesson suggests a policy change, identify whether it belongs to the project, a stack, or global guidance. Check the existing owners and instruction authority for overlap and conflict. Propose the smallest change to the existing owner and obtain explicit approval before changing reusable skills. Use the [existing evaluation protocol](../evals/README.md) for the proposed regression cases. Obtain the applicable approval before executing any evaluation campaign.

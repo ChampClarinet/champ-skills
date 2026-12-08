@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: Champ's Git Flow, branch naming, gitmoji Conventional Commit, scoped-commit, and hook-validation policy. Use when creating branches or commits, planning Git history, or handling Git hooks.
+description: Champ's Git Flow, literal Gitmoji Conventional Commits, and protected release gates. Use when working on branches, commits, Git hooks, versioning, or releases.
 ---
 
 # Git Workflow
@@ -9,11 +9,11 @@ Repository-local explicit Git policy overrides these defaults. Otherwise use sta
 
 ## Hard invariants
 
-- Every commit message starts with the appropriate gitmoji.
-- Use Conventional Commit semantics after the gitmoji.
+- Authored commits use the literal Gitmoji shortcode mapped to the Conventional Commit type. Allow a generated merge message only with verified merge context.
 - Keep commits logically scoped and independently reviewable/revertible.
 - Never bypass repository Git hooks unless the user explicitly instructs bypassing them for that specific commit.
 - Do not invent ticket or issue identifiers.
+- Apply `scope-discipline` before performing Git or release operations that require explicit authorization.
 
 ## Branch model
 
@@ -23,13 +23,17 @@ When the repository does not explicitly require another branch model:
 - `develop` — main development/integration branch
 - `feature/*` — feature or planned enhancement branches
 - `fix/*` — normal bug or issue fix branches
+- `release/*` — release preparation from `develop`
 - `hotfix/*` — urgent production fix branches
+- `prod/<project>` — production lane only for an approved multi-project deployment
 
 Follow standard Git Flow semantics for the rest of the lifecycle.
 
 Normal feature and fix work branches from `develop`. Urgent production hotfixes branch from `main`.
 
-Completed feature and fix work integrates through `develop`. Release and hotfix integration follows standard Git Flow unless repository-local policy says otherwise.
+Completed feature and fix work integrates through `develop`. Merge releases and hotfixes to the relevant production branch and back into `develop` and any affected active release branch. Use merge commits (`--no-ff`) by default. Squash, rebase, or a simplified flow needs an explicit override.
+
+Protect configured production refs and release tags on the remote. Local hooks provide early feedback and permit controlled release merges under project policy.
 
 Use short lowercase kebab-case suffixes when practical:
 
@@ -42,44 +46,26 @@ hotfix/oauth-callback
 
 Do not invent personal prefixes such as refactor/_ or chore/_ when the repository has not defined them.
 Classify planned non-emergency work under feature/_. Classify defect or issue correction under fix/_.
-Commit format
-Use:
+## Commit format
+
+Use this syntax. The scope is optional.
 
 ```text
-<gitmoji> <type>(<scope>): <short imperative subject>
+<literal shortcode> <type>(<scope>): <short imperative subject>
 ```
 
-The gitmoji prefix is mandatory. Scope is optional.
 Examples:
 
 ```text
-✨ feat(skills): add skill composition router
-🐛 fix(ui): correct mobile layout overflow
-📝 docs(readme): update installation guide
-♻️ refactor(skills): simplify ownership rules
-🚚 chore(config): update commitizen scopes
+:sparkles: feat(skills): add skill composition router
+:bug: fix(ui): correct mobile layout overflow
+:memo: docs(readme): update installation guide
+:bookmark: release: prepare v1.2.0
 ```
 
 Use short imperative subjects, normally under 100 characters, with no trailing period.
 
-## Commit types
-
-Use:
-
-- `✨ feat` — new capability
-- `🐛 fix` — bug fix
-- `📝 docs` — documentation
-- `💄 style` — styling/UI/UX-only change
-- `♻️ refactor` — restructuring without feature/fix behavior
-- `⚡️ perf` — performance improvement
-- `✅ test` — tests
-- `🚚 chore` — auxiliary/config/tooling maintenance
-- `⏪️ revert` — revert
-- `🚧 wip` — explicitly intended work in progress
-- `👷 build` — build-system change
-- `💚 ci` — CI change
-
-Choose the commit type from the intent of the change, not merely the type of file touched.
+Choose the type based on intent. Use the shortcode mapping in the [release and hook reference](references/release.md#commit-message-gate). Release-preparation commits follow the same mapping as other authored commits.
 Breaking changes are allowed only for `feat` or `fix` and must state the breaking change clearly.
 
 ## Commit boundaries
@@ -91,6 +77,8 @@ Ticket and issue references are optional. Include them only when supplied by the
 Do not invent ticket numbers or issue IDs.
 
 ## Git hooks
+
+Use staged-only formatting and lint in pre-commit, mapped Commitlint validation in commit-msg, and destination-ref validation in pre-push. Branch pushes require lint, types, and tests once per distinct outgoing SHA in a clean matching existing checkout. Reject non-fast-forward branch updates. Protected branch updates also require strictly increasing SemVer. Tag-only pushes skip branch gates. A hook must never create worktrees, switch branches, install dependencies, or rewrite working-tree files to obtain pre-push evidence.
 
 Treat Git hooks as required validation, not obstacles to work around.
 If a hook fails:
@@ -105,13 +93,16 @@ If the failure cannot be fixed safely within scope, report the blocker.
 Do not use `--no-verify`, `HUSKY=0`, hook deletion, `core.hooksPath` changes, or equivalent bypasses unless the user explicitly requested bypass for that specific commit.
 Do not offer hook bypass as the normal fallback. A bypass instruction for one commit does not carry forward to later commits.
 
+## Release workflow
+
+Read the [release and hook reference](references/release.md) when bootstrapping Husky gates, resolving version or tag identity, or preparing a release. It holds the concrete examples, version and metadata contract, final-commit checks, and rollout authorization boundaries.
+
 ## Verification
 
 Before publishing Git work, confirm:
 
 - branch name and base follow repository policy or the default Git Flow above
-- every new commit starts with the appropriate gitmoji
-- commit messages use the intended Conventional Commit type
+- authored commit headers use the correct literal shortcode and mapped Conventional Commit type
 - commits do not mix unrelated tasks
 - required hooks and validation passed without hidden bypass
 - release and hotfix integration preserves the repository's Git Flow

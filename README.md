@@ -60,6 +60,8 @@ This symlinks shippable skills into:
 ~/.claude/skills/
 ```
 
+The Claude plugin manifest exposes a smaller set of skills. Use the full linker for the complete bootstrap workflow, or verify that Claude already discovers the required companion skills from another installation.
+
 List all available skills:
 
 ```bash
@@ -88,6 +90,12 @@ Or through a global `AGENTS.md` setup.
 
 For Codex automatic skill discovery, link the skills into `~/.agents/skills/` with `./scripts/link-skills.sh codex`. The router composes discovered skills; it does not replace their installation.
 
+## Routing and project bootstrap
+
+[AGENTS.md](./AGENTS.md) holds this repository's project rules. [Skill Router](./skills/engineering/skill-router/SKILL.md) applies Task > Project > Global precedence and loads required and explicitly requested companion skills through normal discovery.
+
+For a new project, the router loads [bootstrap intake](./skills/engineering/skill-router/references/bootstrap-intake.md) to gather requirements and propose an architecture, a preferred stack, and dependencies the project needs. [Scope Discipline](./skills/engineering/scope-discipline/SKILL.md) governs the pre-scaffold approval and the work it authorizes. After approval, the router loads the matching recipe when available. The [Next.js bootstrap recipe](./skills/frameworks/next/app-router-discipline/references/bootstrap.md) includes the local quality gates and links to the [Git workflow](./skills/engineering/git-workflow/SKILL.md) for hook and release setup. [Agent Orchestration](./skills/engineering/agent-orchestration/SKILL.md) governs model, effort, session, and verification planning for substantial work.
+
 ## Agent behavior evaluations
 
 See [manual evaluation protocol](./evals/README.md) and [initial regression cases](./evals/cases.md) for checking skill and model behavior. These are not installed skills or automated runtime tests.
@@ -106,11 +114,11 @@ See [manual evaluation protocol](./evals/README.md) and [initial regression case
 
 - **[visual-verification](./skills/engineering/visual-verification/SKILL.md)** — Verify rendered appearance when visual correctness matters to acceptance criteria.
 - [verification](skills/engineering/verification/SKILL.md) — Evidence-based acceptance verification and truthful completion.
-- **[skill-router](./skills/engineering/skill-router/SKILL.md)** — Compose relevant skills, resolve authority, and avoid redundant or conflicting instruction loads.
-- **[agent-orchestration](./skills/engineering/agent-orchestration/SKILL.md)** — Scale planning to risk and choose an economical single- or multi-agent workflow, with bounded execution and escalation.
+- **[skill-router](./skills/engineering/skill-router/SKILL.md)** — Detect bootstrap, resolve authority, and load relevant skills and recipes.
+- **[agent-orchestration](./skills/engineering/agent-orchestration/SKILL.md)** — Scale model, effort, session, and agent strategy to risk and verification needs.
 - **[debug-mantra](./skills/engineering/debug-mantra/SKILL.md)** — Evidence-driven debugging: establish a failure signal, trace the path, falsify hypotheses, and verify the original signal after fixing.
 - **[post-mortem](./skills/engineering/post-mortem/SKILL.md)** — Engineering-focused root cause writeup: mechanism, fix, validation, and why it slipped through.
-- **[scope-discipline](./skills/engineering/scope-discipline/SKILL.md)** — Keep changes within the requested outcome while allowing proportionate maintainability work.
+- **[scope-discipline](./skills/engineering/scope-discipline/SKILL.md)** — Govern approval and keep autonomous implementation within scope.
 - **[ownership-boundaries](./skills/engineering/ownership-boundaries/SKILL.md)** — Keep state, side effects, data access, dependencies, and behavior at the narrowest meaningful owner.
 - **[tooling-feedback](./skills/engineering/tooling-feedback/SKILL.md)** — Treat actionable compiler, linter, language-server, and framework diagnostics on touched code as implementation feedback.
 - **[scrutinize](./skills/engineering/scrutinize/SKILL.md)** — End-to-end review of plans, PRs, and code changes with emphasis on simplicity, correctness, and real execution paths.

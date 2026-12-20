@@ -37,6 +37,18 @@ Independent components may invoke the same reusable hook or operation while reta
 
 Centralize only when shared synchronization, cache semantics, identity, transaction, or workflow behavior requires a shared owner.
 
+## Loading and mutation lifecycle
+
+Distinguish initial loading, loaded empty, background revalidation, mutation pending, and error states.
+
+- Use layout-matching skeletons for initial asynchronous content loading when no usable data exists.
+- Preserve usable data during same-context revalidation and recoverable refresh failures; replace it only with a successful response and offer retry on failure.
+- Never retain data across identity, tenant, resource, or authorization boundaries. Clear inaccessible data and reject stale responses.
+- Show visible pending feedback for asynchronous mutations, prevent duplicate submissions, and preserve drafts on failure.
+- Distinguish confirmed mutation success from subsequent refresh failure. Prefer non-blocking revalidation after confirmed success; do not imply success while the mutation outcome is unknown.
+
+Use the existing data lifecycle and UI primitives; do not introduce a caching library solely to implement these states.
+
 ## Component boundaries
 
 Dialogs, forms, tabs, tables, sections, cards, and similar feature units are ownership candidates when they carry meaningful independent behavior.

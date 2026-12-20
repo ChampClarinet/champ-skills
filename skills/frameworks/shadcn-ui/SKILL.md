@@ -35,6 +35,12 @@ When a feature needs UI such as dialogs, confirmation flows, selectors, calendar
 
 The goal is not to force every interface into a stock component. The goal is to avoid maintaining custom equivalents of components that shadcn/ui already provides and maintains.
 
+## Async feedback
+
+Apply the loading and mutation lifecycle rules in `react-component-ownership`.
+
+Use local or official shadcn Skeleton for initial content loading, matching the eventual layout. Use Spinner and a meaningful pending label for asynchronous submit actions, with duplicate submission prevention. Use the existing toast or equivalent non-blocking feedback for background refresh where useful; update the same notification rather than stacking progress and completion messages.
+
 ## Form controls and ownership boundaries
 
 When a project uses `react-hook-form` (RHF), treat RHF and the UI component system as separate concerns:

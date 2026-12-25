@@ -22,6 +22,10 @@ Do not require it merely because UI files changed. Routine wording changes, nonv
 - Inspect the captured result against the acceptance criteria. A screenshot alone is not a passing assertion. Use behavioral assertions where the claimed outcome also depends on behavior.
 - For regressions, capture before/after evidence when practical. Do not fabricate a baseline or require reverting a fix merely to obtain one.
 
+## Async state transitions
+
+When async UI behavior is in scope, verify initial skeleton layout, visible mutation pending feedback, and same-context refresh without content disappearance or disruptive layout shift. Check relevant empty, failure, and retry states. Use behavioral assertions for duplicate submission prevention and data isolation; visual evidence alone cannot establish either.
+
 ## Evidence and reporting
 
 Record the actual environment, relevant viewport or device, reproduction steps, checked criteria, result, and accessible evidence location. Distinguish pass, fail, and unverified criteria.
